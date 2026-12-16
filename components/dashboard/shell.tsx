@@ -1,20 +1,22 @@
 'use client'
 
 import { AnimatePresence, motion } from 'motion/react'
-import { Bell, Building2, LogOut, Menu, ShieldAlert, X, type LucideIcon } from 'lucide-react'
+import { Bell, Building2, LogOut, Menu, ShieldAlert, Warehouse, X, type LucideIcon } from 'lucide-react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { buttonVariants } from '@/components/ui/button'
 import { useDemoStore } from '@/components/demo/demo-store'
 import { Logo } from '@/components/shared/ui'
 import { type Role, roleLabels } from '@/lib/demo-data'
 import { cn } from '@/lib/utils'
+import { can } from '@/lib/rbac'
 
 export type DashboardSection = { id: string; label: string; icon: LucideIcon; render: (go: (id: string) => void) => React.ReactNode; badge?: number }
 
 export function DashboardShell({ role, sections }: { role: Role; sections: DashboardSection[] }) {
   const router = useRouter()
+  const pathname = usePathname()
   const { session, dispatch, branchName, log, notifications } = useDemoStore()
   const [active, setActive] = useState(sections[0]?.id ?? '')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -87,6 +89,14 @@ export function DashboardShell({ role, sections }: { role: Role; sections: Dashb
         </p>
       </div>
       <div className="mt-6 flex flex-1 flex-col">{nav}</div>
+      {can(session.role, 'inventory:view') && (
+        <Link
+          href="/dashboard/inventory"
+          className="mt-3 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-accent hover:bg-white/6"
+        >
+          <Warehouse className="size-4.5 shrink-0" aria-hidden /> Inventory workspace
+        </Link>
+      )}
       <button onClick={signOut} className="mt-6 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/65 hover:bg-white/6 hover:text-white">
         <LogOut className="size-4.5" aria-hidden /> Sign out
       </button>
@@ -127,6 +137,15 @@ export function DashboardShell({ role, sections }: { role: Role; sections: Dashb
               {unread > 0 && <span className="absolute right-1 top-1 size-2.5 rounded-full bg-destructive" />}
             </button>
           )}
+          {pathname === '/dashboard/inventory' ? (
+            <Link href={`/dashboard/${session.role}`} className="hidden text-sm font-medium text-primary hover:underline md:inline">
+              Laboratory management
+            </Link>
+          ) : can(session.role, 'inventory:view') ? (
+            <Link href="/dashboard/inventory" className="hidden text-sm font-medium text-primary hover:underline md:inline">
+              Inventory management
+            </Link>
+          ) : null}
           <Link href="/" className="hidden text-sm font-medium text-primary hover:underline md:inline">
             View website
           </Link>

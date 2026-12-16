@@ -152,6 +152,107 @@ export type StaffUser = {
 
 export type AuditEntry = { id: string; at: string; actor: string; action: string }
 
+export type StockCategory =
+  | 'Reagents'
+  | 'Test kits'
+  | 'Blood collection tubes'
+  | 'Syringes'
+  | 'Needles'
+  | 'Sample containers'
+  | 'Gloves'
+  | 'Masks'
+  | 'Chemicals'
+  | 'Cleaning materials'
+  | 'Laboratory consumables'
+  | 'Equipment accessories'
+  | 'Quality control materials'
+  | 'Other supplies'
+
+export type Supplier = {
+  id: string
+  companyName: string
+  contactPerson: string
+  phone: string
+  email: string
+  address: string
+  taxNumber: string
+  paymentTerms: string
+  creditPeriod: number
+  openingBalance: number
+  notes: string
+  active: boolean
+  createdAt: string
+  createdBy: string
+}
+
+export type StockItem = {
+  id: string
+  code: string
+  name: string
+  category: StockCategory
+  brand: string
+  manufacturer: string
+  baseUnit: string
+  purchaseUnit: string
+  conversionQty: number
+  preferredSupplierId: string
+  minimumLevel: number
+  reorderLevel: number
+  maximumLevel: number
+  storageLocation: string
+  storageTemperature: string
+  barcode: string
+  active: boolean
+}
+
+export type StockBatch = {
+  id: string
+  itemId: string
+  branchId: string
+  batchNumber: string
+  quantity: number
+  expiryDate: string
+  unitCost: number
+  supplierId: string
+}
+
+export type PurchaseBill = {
+  id: string
+  supplierId: string
+  supplierInvoiceNo: string
+  branchId: string
+  invoiceDate: string
+  dueDate: string
+  status: 'Draft' | 'Submitted' | 'Approved' | 'Paid' | 'Cancelled'
+  subtotal: number
+  tax: number
+  discount: number
+  total: number
+  paidAmount: number
+  createdBy: string
+}
+
+export type StockTransaction = {
+  id: string
+  itemId: string
+  branchId: string
+  type: 'Purchase' | 'Usage' | 'Adjustment' | 'Transfer' | 'Return'
+  quantity: number
+  reference: string
+  at: string
+  actor: string
+}
+
+export type InventoryPurchaseOrder = {
+  id: string
+  supplierId: string
+  branchId: string
+  status: 'Draft' | 'Submitted' | 'Approved' | 'Ordered' | 'Received' | 'Cancelled'
+  expectedDate: string
+  total: number
+  createdBy: string
+}
+
 export const demoBranches: Branch[] = [
   {
     id: 'br-main',
@@ -276,6 +377,44 @@ export const demoPayments: Payment[] = [
   { id: 'INV-3301', orderId: 'ORD-5101', patientName: 'Demo Patient – Nimali P.', branchId: 'br-main', amount: 0, method: 'Cash', status: 'Paid', date: isoDate(0) },
   { id: 'INV-3302', orderId: 'ORD-5102', patientName: 'Demo Patient – Dilani W.', branchId: 'br-4', amount: 0, method: 'Card', status: 'Paid', date: isoDate(-1) },
   { id: 'INV-3303', orderId: 'ORD-5105', patientName: 'Demo Patient – Kasun R.', branchId: 'br-2', amount: 0, method: 'Cash', status: 'Pending', date: isoDate(0) },
+]
+
+export const demoSuppliers: Supplier[] = [
+  { id: 'SUP-001', companyName: 'Medisource Lanka', contactPerson: 'N. Perera', phone: '011 234 5678', email: 'sales@medisource.demo', address: 'Colombo', taxNumber: 'VAT-DEMO-001', paymentTerms: 'Net 30', creditPeriod: 30, openingBalance: 125000, notes: 'Primary reagent supplier', active: true, createdAt: isoDate(-240), createdBy: 'Demo Super Admin' },
+  { id: 'SUP-002', companyName: 'LabCare Supplies', contactPerson: 'S. Fernando', phone: '011 345 6789', email: 'orders@labcare.demo', address: 'Kandy', taxNumber: 'VAT-DEMO-002', paymentTerms: 'Net 14', creditPeriod: 14, openingBalance: 48000, notes: 'Consumables and collection tubes', active: true, createdAt: isoDate(-180), createdBy: 'Demo Super Admin' },
+  { id: 'SUP-003', companyName: 'BioChem Distributors', contactPerson: 'A. Silva', phone: '011 456 7890', email: 'accounts@biochem.demo', address: 'Gampaha', taxNumber: 'VAT-DEMO-003', paymentTerms: 'Net 45', creditPeriod: 45, openingBalance: 82000, notes: 'Clinical chemistry and controls', active: true, createdAt: isoDate(-120), createdBy: 'Demo Super Admin' },
+]
+
+export const demoStockItems: StockItem[] = [
+  { id: 'ITM-001', code: 'RGT-FBC-001', name: 'Haematology Diluent', category: 'Reagents', brand: 'LabPro', manufacturer: 'LabPro Diagnostics', baseUnit: 'ml', purchaseUnit: 'Bottle', conversionQty: 1000, preferredSupplierId: 'SUP-001', minimumLevel: 2000, reorderLevel: 3000, maximumLevel: 10000, storageLocation: 'Cold room A', storageTemperature: '2–8°C', barcode: '890100001', active: true },
+  { id: 'ITM-002', code: 'KIT-CRP-002', name: 'CRP Test Kit', category: 'Test kits', brand: 'BioScreen', manufacturer: 'BioScreen Labs', baseUnit: 'Test', purchaseUnit: 'Kit', conversionQty: 50, preferredSupplierId: 'SUP-003', minimumLevel: 100, reorderLevel: 150, maximumLevel: 500, storageLocation: 'Reagent freezer', storageTemperature: '2–8°C', barcode: '890100002', active: true },
+  { id: 'ITM-003', code: 'TUBE-EDTA-003', name: 'EDTA Vacuum Tube', category: 'Blood collection tubes', brand: 'Vaculab', manufacturer: 'SafeTech', baseUnit: 'Tube', purchaseUnit: 'Box', conversionQty: 100, preferredSupplierId: 'SUP-002', minimumLevel: 500, reorderLevel: 800, maximumLevel: 3000, storageLocation: 'Consumables shelf 1', storageTemperature: 'Room temperature', barcode: '890100003', active: true },
+  { id: 'ITM-004', code: 'GLV-NIT-004', name: 'Nitrile Examination Gloves', category: 'Gloves', brand: 'SafeGrip', manufacturer: 'SafeGrip Medical', baseUnit: 'Pair', purchaseUnit: 'Box', conversionQty: 100, preferredSupplierId: 'SUP-002', minimumLevel: 300, reorderLevel: 500, maximumLevel: 2000, storageLocation: 'Consumables shelf 2', storageTemperature: 'Room temperature', barcode: '890100004', active: true },
+]
+
+export const demoStockBatches: StockBatch[] = [
+  { id: 'BAT-001', itemId: 'ITM-001', branchId: 'br-main', batchNumber: 'HD-2601', quantity: 4200, expiryDate: isoDate(75), unitCost: 18.5, supplierId: 'SUP-001' },
+  { id: 'BAT-002', itemId: 'ITM-002', branchId: 'br-main', batchNumber: 'CRP-2511', quantity: 80, expiryDate: isoDate(20), unitCost: 650, supplierId: 'SUP-003' },
+  { id: 'BAT-003', itemId: 'ITM-003', branchId: 'br-main', batchNumber: 'EDTA-2602', quantity: 1200, expiryDate: isoDate(180), unitCost: 22, supplierId: 'SUP-002' },
+  { id: 'BAT-004', itemId: 'ITM-004', branchId: 'br-2', batchNumber: 'NG-2601', quantity: 240, expiryDate: isoDate(240), unitCost: 15, supplierId: 'SUP-002' },
+]
+
+export const demoPurchaseBills: PurchaseBill[] = [
+  { id: 'PB-2026-001', supplierId: 'SUP-001', supplierInvoiceNo: 'MS-88421', branchId: 'br-main', invoiceDate: isoDate(-12), dueDate: isoDate(18), status: 'Approved', subtotal: 185000, tax: 33300, discount: 5000, total: 213300, paidAmount: 100000, createdBy: 'Demo Super Admin' },
+  { id: 'PB-2026-002', supplierId: 'SUP-002', supplierInvoiceNo: 'LC-55209', branchId: 'br-main', invoiceDate: isoDate(-5), dueDate: isoDate(9), status: 'Submitted', subtotal: 96000, tax: 17280, discount: 0, total: 113280, paidAmount: 0, createdBy: 'Demo Super Admin' },
+  { id: 'PB-2026-003', supplierId: 'SUP-003', supplierInvoiceNo: 'BC-11872', branchId: 'br-2', invoiceDate: isoDate(-35), dueDate: isoDate(-5), status: 'Paid', subtotal: 145000, tax: 26100, discount: 4000, total: 167100, paidAmount: 167100, createdBy: 'Demo Manager (Main)' },
+]
+
+export const demoStockTransactions: StockTransaction[] = [
+  { id: 'STM-001', itemId: 'ITM-001', branchId: 'br-main', type: 'Purchase', quantity: 5000, reference: 'PB-2026-001', at: isoDate(-12), actor: 'Demo Super Admin' },
+  { id: 'STM-002', itemId: 'ITM-002', branchId: 'br-main', type: 'Usage', quantity: -20, reference: 'CRP testing', at: isoDate(-2), actor: 'Demo Technician A' },
+  { id: 'STM-003', itemId: 'ITM-003', branchId: 'br-main', type: 'Usage', quantity: -100, reference: 'Routine sampling', at: isoDate(-1), actor: 'Demo Technician A' },
+  { id: 'STM-004', itemId: 'ITM-004', branchId: 'br-2', type: 'Transfer', quantity: 300, reference: 'TRF-2026-001', at: isoDate(-1), actor: 'Demo Manager (Main)' },
+]
+
+export const demoPurchaseOrders: InventoryPurchaseOrder[] = [
+  { id: 'PO-2026-001', supplierId: 'SUP-001', branchId: 'br-main', status: 'Ordered', expectedDate: isoDate(7), total: 240000, createdBy: 'Demo Super Admin' },
+  { id: 'PO-2026-002', supplierId: 'SUP-002', branchId: 'br-2', status: 'Submitted', expectedDate: isoDate(10), total: 72000, createdBy: 'Demo Manager (Main)' },
 ]
 
 /** Sample volume trend for analytics charts (demo figures). */

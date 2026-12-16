@@ -27,10 +27,12 @@ export type Permission =
   | 'profile:own'
   | 'appointments:own'
   | 'reports:own'
+  | 'inventory:view'
+  | 'inventory:manage'
 
 export const rolePermissions: Record<Role, Permission[]> = {
-  'super-admin': ['branches:manage', 'users:manage', 'catalog:manage', 'analytics:all', 'monitor:all', 'audit:view', 'samples:transfer'],
-  'branch-manager': ['branch:edit-own', 'appointments:branch', 'staff:branch', 'samples:branch', 'analytics:branch', 'samples:transfer'],
+  'super-admin': ['branches:manage', 'users:manage', 'catalog:manage', 'analytics:all', 'monitor:all', 'audit:view', 'samples:transfer', 'inventory:view', 'inventory:manage'],
+  'branch-manager': ['branch:edit-own', 'appointments:branch', 'staff:branch', 'samples:branch', 'analytics:branch', 'samples:transfer', 'inventory:view', 'inventory:manage'],
   receptionist: ['patients:register', 'appointments:create', 'orders:create', 'checkin', 'payments:record'],
   technician: ['orders:assigned', 'results:enter', 'status:update', 'samples:transfer'],
   approver: ['results:review', 'reports:approve', 'reports:release'],
@@ -64,6 +66,8 @@ export const permissionLabels: Record<Permission, string> = {
   'profile:own': 'Manage own profile',
   'appointments:own': 'Own appointments',
   'reports:own': 'Download own reports',
+  'inventory:view': 'View inventory workspace',
+  'inventory:manage': 'Manage inventory records',
 }
 
 /** Roles whose data access is restricted to their assigned branch. */

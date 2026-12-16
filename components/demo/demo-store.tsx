@@ -14,6 +14,12 @@ import {
   type TestOrder,
   type TestPackage,
   type TestResult,
+  type Supplier,
+  type StockItem,
+  type StockBatch,
+  type PurchaseBill,
+  type StockTransaction,
+  type InventoryPurchaseOrder,
   demoAppointments,
   demoBranches,
   demoOrders,
@@ -22,6 +28,12 @@ import {
   demoPayments,
   demoServices,
   demoStaff,
+  demoSuppliers,
+  demoStockItems,
+  demoStockBatches,
+  demoPurchaseBills,
+  demoStockTransactions,
+  demoPurchaseOrders,
 } from '@/lib/demo-data'
 
 export type Session = { role: Role; userId: string; name: string; branchId: string } | null
@@ -40,6 +52,12 @@ type State = {
   audit: AuditEntry[]
   notifications: Notification[]
   session: Session
+  suppliers: Supplier[]
+  stockItems: StockItem[]
+  stockBatches: StockBatch[]
+  purchaseBills: PurchaseBill[]
+  stockTransactions: StockTransaction[]
+  purchaseOrders: InventoryPurchaseOrder[]
 }
 
 type Action =
@@ -59,6 +77,11 @@ type Action =
   | { type: 'notify'; patientId: string; message: string }
   | { type: 'readNotifications'; patientId: string }
   | { type: 'setSession'; session: Session }
+  | { type: 'upsertSupplier'; supplier: Supplier }
+  | { type: 'upsertStockItem'; item: StockItem }
+  | { type: 'upsertPurchaseBill'; bill: PurchaseBill }
+  | { type: 'addStockTransaction'; transaction: StockTransaction }
+  | { type: 'upsertPurchaseOrder'; order: InventoryPurchaseOrder }
 
 const now = () => new Date().toISOString()
 let counter = 6000
@@ -120,6 +143,16 @@ function reducer(state: State, action: Action): State {
       }
     case 'setSession':
       return { ...state, session: action.session }
+    case 'upsertSupplier':
+      return { ...state, suppliers: upsert(state.suppliers, action.supplier) }
+    case 'upsertStockItem':
+      return { ...state, stockItems: upsert(state.stockItems, action.item) }
+    case 'upsertPurchaseBill':
+      return { ...state, purchaseBills: upsert(state.purchaseBills, action.bill) }
+    case 'addStockTransaction':
+      return { ...state, stockTransactions: [action.transaction, ...state.stockTransactions] }
+    case 'upsertPurchaseOrder':
+      return { ...state, purchaseOrders: upsert(state.purchaseOrders, action.order) }
     case 'readNotifications':
       return {
         ...state,
@@ -151,6 +184,12 @@ const initialState: State = {
     },
   ],
   session: null,
+  suppliers: demoSuppliers,
+  stockItems: demoStockItems,
+  stockBatches: demoStockBatches,
+  purchaseBills: demoPurchaseBills,
+  stockTransactions: demoStockTransactions,
+  purchaseOrders: demoPurchaseOrders,
 }
 
 type Ctx = State & {
